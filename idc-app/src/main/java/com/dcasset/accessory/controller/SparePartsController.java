@@ -84,4 +84,17 @@ public class SparePartsController {
         sparePartsService.delete(id);
         return Result.success("删除成功", null);
     }
+
+    @Operation(summary = "按现役服务器查询已出库备件")
+    @GetMapping("/items/by-server/{serverId}")
+    public Result<List<SparePartDTO>> listByActiveServer(@PathVariable Long serverId) {
+        return Result.success(sparePartsService.listByActiveServer(serverId));
+    }
+
+    @Operation(summary = "按现役服务器和配件大类查询已出库备件")
+    @GetMapping("/items/by-server/{serverId}/type/{type}")
+    public Result<List<SparePartDTO>> listByActiveServerAndType(
+            @PathVariable Long serverId, @PathVariable String type) {
+        return Result.success(sparePartsService.listByActiveServerAndType(serverId, type));
+    }
 }

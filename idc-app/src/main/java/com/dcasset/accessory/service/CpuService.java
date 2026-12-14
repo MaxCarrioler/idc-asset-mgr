@@ -5,10 +5,13 @@ import com.dcasset.accessory.entity.CpuEntity;
 import com.dcasset.accessory.repository.CpuRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 @Service
@@ -16,6 +19,7 @@ import java.util.function.Supplier;
 public class CpuService extends BaseAccessoryService<CpuEntity, CpuDTO> {
 
     private final CpuRepository cpuRepository;
+    @Lazy private final AccessoryChangeLogService accessoryChangeLogService;
 
     @Override
     protected JpaRepository<CpuEntity, Long> getRepository() {
@@ -56,5 +60,22 @@ public class CpuService extends BaseAccessoryService<CpuEntity, CpuDTO> {
     @Override
     protected void setIdNull(CpuEntity entity) {
         entity.setId((Long) null);
+    }
+
+    @Override
+    protected String getTypeName() {
+        return "CPU";
+    }
+
+    @Override
+    protected AccessoryChangeLogService getAuditService() {
+        return accessoryChangeLogService;
+    }
+
+    @Override
+    protected Map<String, Object> toDetailsMap(CpuEntity entity) {
+        Map<String, Object> map = new HashMap<>();
+        BeanUtils.copyProperties(entity, map);
+        return map;
     }
 }

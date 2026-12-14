@@ -5,10 +5,13 @@ import com.dcasset.accessory.entity.HbaCardEntity;
 import com.dcasset.accessory.repository.HbaCardRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 @Service
@@ -16,6 +19,7 @@ import java.util.function.Supplier;
 public class HbaCardService extends BaseAccessoryService<HbaCardEntity, HbaCardDTO> {
 
     private final HbaCardRepository hbaCardRepository;
+    @Lazy private final AccessoryChangeLogService accessoryChangeLogService;
 
     @Override
     protected JpaRepository<HbaCardEntity, Long> getRepository() {
@@ -56,5 +60,22 @@ public class HbaCardService extends BaseAccessoryService<HbaCardEntity, HbaCardD
     @Override
     protected void setIdNull(HbaCardEntity entity) {
         entity.setId((Long) null);
+    }
+
+    @Override
+    protected String getTypeName() {
+        return "HBA卡";
+    }
+
+    @Override
+    protected AccessoryChangeLogService getAuditService() {
+        return accessoryChangeLogService;
+    }
+
+    @Override
+    protected Map<String, Object> toDetailsMap(HbaCardEntity entity) {
+        Map<String, Object> map = new HashMap<>();
+        BeanUtils.copyProperties(entity, map);
+        return map;
     }
 }

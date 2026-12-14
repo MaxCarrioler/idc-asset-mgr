@@ -25,4 +25,10 @@ public interface SparePartsService {
     SparePartDTO update(Long id, SparePartDTO dto);
 
     void delete(Long id);
+
+    /** 查询指定服务器当前已出库的备件列表 */
+    List<SparePartDTO> listByActiveServer(Long serverId);
+
+    /** 查询指定服务器当前已出库的备件列表，按配件大类过滤 */
+    List<SparePartDTO> listByActiveServerAndType(Long serverId, String accessoryType);
 }

@@ -15,6 +15,7 @@ export default function ServerList() {
   const [editingId, setEditingId] = useState(null)
   const [cpuArchitectures, setCpuArchitectures] = useState([])
   const [serverTypes, setServerTypes] = useState([])
+  const [hardDiskTypes, setHardDiskTypes] = useState([])
 
   const pageSize = 10
 
@@ -41,12 +42,21 @@ export default function ServerList() {
     request('/api/server-types')
       .then((data) => setServerTypes(data || []))
       .catch((e) => showError(e))
+    request('/api/hard-disk-types')
+      .then((data) => setHardDiskTypes(data || []))
+      .catch((e) => showError(e))
     loadServers(1)
   }, [])
 
   const resolveServerTypeLabel = (code) => {
     if (!code) return '-'
     const matched = serverTypes.find((t) => t.code === code)
+    return matched?.name || code
+  }
+
+  const resolveHardDiskTypeLabel = (code) => {
+    if (!code) return '-'
+    const matched = hardDiskTypes.find((t) => t.code === code)
     return matched?.name || code
   }
 
@@ -83,11 +93,11 @@ export default function ServerList() {
   }
 
   const columns = [
-    { title: 'ID', dataIndex: 'id', width: 70 },
+    { title: 'ID', dataIndex: 'id', width: 60 },
     {
       title: '服务器名称',
       dataIndex: 'serverName',
-      minWidth: 140,
+      width: 150,
       render: (text, row) => (
         <Link to={`/servers/${row.id}/accessories`} style={{ color: '#1677ff' }}>{text}</Link>
       )
@@ -95,27 +105,32 @@ export default function ServerList() {
     {
       title: '服务器类型',
       dataIndex: 'serverType',
-      width: 110,
+      width: 100,
       render: (val) => resolveServerTypeLabel(val)
     },
-    { title: 'Region名称', dataIndex: 'region', width: 110 },
-    { title: '序列号', dataIndex: 'serialNumber', width: 120 },
-    { title: '机架位置', dataIndex: 'rackLocation', width: 100 },
-    { title: '型号', dataIndex: 'serverModel', width: 100 },
+    {
+      title: '硬盘类型',
+      dataIndex: 'hardDiskType',
+      width: 90,
+      render: (val) => resolveHardDiskTypeLabel(val)
+    },
+    { title: 'Region', dataIndex: 'region', width: 120, ellipsis: false },
+    { title: '序列号', dataIndex: 'serialNumber', width: 140, ellipsis: false },
+    { title: '机架', dataIndex: 'rackLocation', width: 80 },
+    { title: '型号', dataIndex: 'serverModel', width: 100, ellipsis: false },
     {
       title: 'CPU架构',
       dataIndex: 'cpuArchitecture',
-      width: 100,
+      width: 90,
       render: (val) => resolveCpuArchitectureLabel(val, cpuArchitectures)
     },
-    { title: '厂商', dataIndex: 'manufacturer', width: 90 },
+    { title: '厂商', dataIndex: 'manufacturer', width: 80 },
     {
       title: '状态',
       dataIndex: 'status',
-      width: 100,
+      width: 80,
       render: (status) => <Tag color={statusTagType(status)}>{getStatusLabel(status)}</Tag>
     },
-    { title: '操作系统', dataIndex: 'osType', width: 100 },
     {
       title: '更新时间',
       dataIndex: 'updatedAt',
@@ -124,14 +139,14 @@ export default function ServerList() {
     },
     {
       title: '操作记录',
-      width: 100,
+      width: 80,
       render: (_, row) => (
-        <Link to={`/servers/${row.id}/records`} style={{ color: '#1677ff' }}>查看记录</Link>
+        <Link to={`/servers/${row.id}/records`} style={{ color: '#1677ff' }}>记录</Link>
       )
     },
     {
       title: '操作',
-      width: 150,
+      width: 120,
       fixed: 'right',
       render: (_, row) => (
         <span>
@@ -169,7 +184,7 @@ export default function ServerList() {
           rowKey="id"
           loading={loading}
           pagination={false}
-          scroll={{ x: 1400 }}
+          scroll={{ x: 1540 }}
           size="middle"
         />
         <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}>

@@ -23,6 +23,7 @@ public class ServerDTO {
     private String status;
     private String osType;
     private String cpuArchitecture;
+    private String hardDiskType;
     private String remark;
     private LocalDateTime updatedAt;
 

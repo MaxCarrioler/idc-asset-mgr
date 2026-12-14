@@ -8,4 +8,6 @@ import java.util.List;
 public interface PowerModuleRepository extends JpaRepository<PowerModuleEntity, Long> {
     List<PowerModuleEntity> findByServerId(Long serverId);
     void deleteByServerId(Long serverId);
+
+    boolean existsByServerIdAndSerialNumber(Long serverId, String serialNumber);
 }

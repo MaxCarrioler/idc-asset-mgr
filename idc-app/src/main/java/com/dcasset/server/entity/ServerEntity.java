@@ -47,6 +47,10 @@ public class ServerEntity {
     @Column(length = 30)
     private String cpuArchitecture;
 
+    /** 硬盘类型（仅存储节点使用），存储 HardDiskType 的 code */
+    @Column(length = 30)
+    private String hardDiskType;
+
     @Column(length = 500)
     private String remark;
 

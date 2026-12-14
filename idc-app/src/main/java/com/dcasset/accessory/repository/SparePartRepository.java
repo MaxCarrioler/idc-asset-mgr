@@ -27,4 +27,6 @@ public interface SparePartRepository extends JpaRepository<SparePartEntity, Long
     List<SparePartEntity> findBySourceServerId(Long sourceServerId);
 
     List<SparePartEntity> findByActiveServerId(Long activeServerId);
+
+    List<SparePartEntity> findByActiveServerIdOrderByCreatedAtDesc(Long activeServerId);
 }

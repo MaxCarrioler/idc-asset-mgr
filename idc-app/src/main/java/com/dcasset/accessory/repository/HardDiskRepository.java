@@ -10,4 +10,6 @@ public interface HardDiskRepository extends JpaRepository<HardDiskEntity, Long> 
     void deleteByServerId(Long serverId);
 
     long countByDiskType(String diskType);
+
+    boolean existsByServerIdAndSerialNumber(Long serverId, String serialNumber);
 }

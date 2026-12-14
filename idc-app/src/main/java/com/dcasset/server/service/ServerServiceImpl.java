@@ -51,6 +51,7 @@ public class ServerServiceImpl implements ServerService {
         FIELD_LABELS.put("status", "状态");
         FIELD_LABELS.put("osType", "操作系统");
         FIELD_LABELS.put("cpuArchitecture", "CPU架构");
+        FIELD_LABELS.put("hardDiskType", "硬盘类型");
         FIELD_LABELS.put("remark", "备注");
     }
 
@@ -58,6 +59,7 @@ public class ServerServiceImpl implements ServerService {
     private final ServerOperationRecordRepository operationRecordRepository;
     private final ServerTypeService serverTypeService;
     private final CpuArchitectureService cpuArchitectureService;
+    private final HardDiskTypeService hardDiskTypeService;
     private final CpuRepository cpuRepository;
     private final MemoryRepository memoryRepository;
     private final HardDiskRepository hardDiskRepository;
@@ -95,6 +97,7 @@ public class ServerServiceImpl implements ServerService {
     public ServerDTO create(ServerDTO dto) {
         validateServerType(dto.getServerType());
         validateCpuArchitecture(dto.getCpuArchitecture());
+        validateHardDiskType(dto.getServerType(), dto.getHardDiskType());
         ServerEntity entity = new ServerEntity();
         BeanUtils.copyProperties(dto, entity, "id", "updatedAt", "changeReason");
         entity.setId((Long) null);
@@ -109,6 +112,7 @@ public class ServerServiceImpl implements ServerService {
     public ServerDTO update(Long id, ServerDTO dto) {
         validateServerType(dto.getServerType());
         validateCpuArchitecture(dto.getCpuArchitecture());
+        validateHardDiskType(dto.getServerType(), dto.getHardDiskType());
         ServerEntity entity = findEntity(id);
         ServerDTO oldDto = toDto(entity);
         BeanUtils.copyProperties(dto, entity, "id", "createdAt", "changeReason");
@@ -204,6 +208,27 @@ public class ServerServiceImpl implements ServerService {
         cpuArchitectureService.getByCode(cpuArchitecture);
     }
 
+    /**
+     * 存储节点必须选择硬盘类型。
+     * 通过查询服务器类型的 includeDiskStats 标志判断是否为存储类节点。
+     */
+    private void validateHardDiskType(String serverType, String hardDiskType) {
+        if (serverType == null || serverType.isBlank()) return;
+        try {
+            var stDto = serverTypeService.getByCode(serverType.trim().toUpperCase());
+            if (Boolean.TRUE.equals(stDto.getIncludeDiskStats())) {
+                if (hardDiskType == null || hardDiskType.isBlank()) {
+                    throw new IllegalArgumentException("存储节点必须选择硬盘类型");
+                }
+                hardDiskTypeService.getByCode(hardDiskType.trim().toUpperCase());
+            }
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception ignored) {
+            // 服务器类型不存在时由 validateServerType 处理
+        }
+    }
+
     private void saveOperationRecord(Long serverId, String changeContent, String changeReason) {
         ServerOperationRecordEntity record = new ServerOperationRecordEntity();
         record.setServerId(serverId);
@@ -225,6 +250,7 @@ public class ServerServiceImpl implements ServerService {
         compareField(sb, "status", oldDto.getStatus(), newDto.getStatus());
         compareField(sb, "osType", oldDto.getOsType(), newDto.getOsType());
         compareField(sb, "cpuArchitecture", oldDto.getCpuArchitecture(), newDto.getCpuArchitecture());
+        compareField(sb, "hardDiskType", oldDto.getHardDiskType(), newDto.getHardDiskType());
         compareField(sb, "remark", oldDto.getRemark(), newDto.getRemark());
         return sb.toString().trim();
     }

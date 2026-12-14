@@ -5,10 +5,13 @@ import com.dcasset.accessory.entity.HardDiskEntity;
 import com.dcasset.accessory.repository.HardDiskRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 @Service
@@ -16,6 +19,7 @@ import java.util.function.Supplier;
 public class HardDiskService extends BaseAccessoryService<HardDiskEntity, HardDiskDTO> {
 
     private final HardDiskRepository hardDiskRepository;
+    @Lazy private final AccessoryChangeLogService accessoryChangeLogService;
 
     @Override
     protected JpaRepository<HardDiskEntity, Long> getRepository() {
@@ -56,5 +60,37 @@ public class HardDiskService extends BaseAccessoryService<HardDiskEntity, HardDi
     @Override
     protected void setIdNull(HardDiskEntity entity) {
         entity.setId((Long) null);
+    }
+
+    @Override
+    protected String getTypeName() {
+        return "硬盘";
+    }
+
+    @Override
+    protected AccessoryChangeLogService getAuditService() {
+        return accessoryChangeLogService;
+    }
+
+    @Override
+    protected Map<String, Object> toDetailsMap(HardDiskEntity entity) {
+        Map<String, Object> map = new HashMap<>();
+        BeanUtils.copyProperties(entity, map);
+        return map;
+    }
+
+    @Override
+    protected void checkDuplicateSerialNumber(HardDiskDTO dto) {
+        if (dto.getSerialNumber() != null && !dto.getSerialNumber().isBlank()
+                && dto.getServerId() != null
+                && hardDiskRepository.existsByServerIdAndSerialNumber(dto.getServerId(), dto.getSerialNumber().trim())) {
+            throw new IllegalArgumentException("该服务器下已存在相同序列号的硬盘: " + dto.getSerialNumber());
+        }
+    }
+
+    @Override
+    public boolean existsByServerIdAndSerialNumber(Long serverId, String serialNumber) {
+        if (serialNumber == null || serialNumber.isBlank()) return false;
+        return hardDiskRepository.existsByServerIdAndSerialNumber(serverId, serialNumber.trim());
     }
 }

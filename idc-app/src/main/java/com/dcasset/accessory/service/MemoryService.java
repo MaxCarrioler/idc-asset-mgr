@@ -5,10 +5,13 @@ import com.dcasset.accessory.entity.MemoryEntity;
 import com.dcasset.accessory.repository.MemoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 @Service
@@ -16,6 +19,7 @@ import java.util.function.Supplier;
 public class MemoryService extends BaseAccessoryService<MemoryEntity, MemoryDTO> {
 
     private final MemoryRepository memoryRepository;
+    @Lazy private final AccessoryChangeLogService accessoryChangeLogService;
 
     @Override
     protected JpaRepository<MemoryEntity, Long> getRepository() {
@@ -56,5 +60,22 @@ public class MemoryService extends BaseAccessoryService<MemoryEntity, MemoryDTO>
     @Override
     protected void setIdNull(MemoryEntity entity) {
         entity.setId((Long) null);
+    }
+
+    @Override
+    protected String getTypeName() {
+        return "内存";
+    }
+
+    @Override
+    protected AccessoryChangeLogService getAuditService() {
+        return accessoryChangeLogService;
+    }
+
+    @Override
+    protected Map<String, Object> toDetailsMap(MemoryEntity entity) {
+        Map<String, Object> map = new HashMap<>();
+        BeanUtils.copyProperties(entity, map);
+        return map;
     }
 }

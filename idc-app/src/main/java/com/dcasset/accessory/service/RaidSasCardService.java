@@ -5,10 +5,13 @@ import com.dcasset.accessory.entity.RaidSasCardEntity;
 import com.dcasset.accessory.repository.RaidSasCardRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 @Service
@@ -16,6 +19,7 @@ import java.util.function.Supplier;
 public class RaidSasCardService extends BaseAccessoryService<RaidSasCardEntity, RaidSasCardDTO> {
 
     private final RaidSasCardRepository raidSasCardRepository;
+    @Lazy private final AccessoryChangeLogService accessoryChangeLogService;
 
     @Override
     protected JpaRepository<RaidSasCardEntity, Long> getRepository() {
@@ -56,5 +60,22 @@ public class RaidSasCardService extends BaseAccessoryService<RaidSasCardEntity, 
     @Override
     protected void setIdNull(RaidSasCardEntity entity) {
         entity.setId((Long) null);
+    }
+
+    @Override
+    protected String getTypeName() {
+        return "RAID/SAS卡";
+    }
+
+    @Override
+    protected AccessoryChangeLogService getAuditService() {
+        return accessoryChangeLogService;
+    }
+
+    @Override
+    protected Map<String, Object> toDetailsMap(RaidSasCardEntity entity) {
+        Map<String, Object> map = new HashMap<>();
+        BeanUtils.copyProperties(entity, map);
+        return map;
     }
 }

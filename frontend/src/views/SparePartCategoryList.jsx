@@ -77,7 +77,7 @@ export default function SparePartCategoryList() {
         <Link to={`/spare-parts/${type}`} style={{ color: '#1677ff', fontSize: 14 }}>← 返回{typeLabel}备件明细</Link>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 12 }}>
           <div>
-            <h1 style={{ margin: '0 0 8px', fontSize: 24 }}>{typeLabel} 种类管理</h1>
+            <h1 style={{ margin: '0 0 8px', fontSize: 24 }}>{typeLabel} 种类</h1>
             <p style={{ margin: 0, color: '#909399', fontSize: 13 }}>
               共 {categories.length} 个种类，在库 {totalInStock} 件，已出库 {totalOut} 件
             </p>

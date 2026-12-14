@@ -6,6 +6,9 @@ export default function AccessoryFormDialog({ open, onClose, config, serverId, e
   const [form] = Form.useForm()
   const [saving, setSaving] = useState(false)
 
+  // 检查当前配置是否有序列号字段
+  const hasSerialNumberField = config.fields.some(f => f.key === 'serialNumber')
+
   const buildDefaultForm = (data = {}) => {
     const values = {}
     config.fields.forEach((field) => {
@@ -39,7 +42,7 @@ export default function AccessoryFormDialog({ open, onClose, config, serverId, e
     return body
   }
 
-  const handleSubmit = async (values) => {
+  const doSubmit = async (values) => {
     setSaving(true)
     try {
       const body = collectBody(values)
@@ -54,6 +57,34 @@ export default function AccessoryFormDialog({ open, onClose, config, serverId, e
       onSaved?.()
     } catch (e) { showError(e) }
     finally { setSaving(false) }
+  }
+
+  const handleSubmit = async (values) => {
+    // 仅在新增且有序列号字段时进行重复检查
+    if (!editingId && hasSerialNumberField) {
+      const serialNumber = values.serialNumber?.trim()
+      if (serialNumber) {
+        try {
+          const exists = await request(
+            `${config.apiPath}/check-serial?serverId=${serverId}&serialNumber=${encodeURIComponent(serialNumber)}`
+          )
+          if (exists) {
+            Modal.confirm({
+              title: '序列号重复',
+              content: `序列号「${serialNumber}」在该服务器下已存在，是否仍要继续新增？`,
+              okText: '继续新增',
+              cancelText: '取消',
+              onOk: () => doSubmit(values),
+            })
+            return
+          }
+        } catch (e) {
+          showError(e)
+          return
+        }
+      }
+    }
+    doSubmit(values)
   }
 
   return (

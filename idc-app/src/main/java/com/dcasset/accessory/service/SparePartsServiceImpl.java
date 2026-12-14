@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -228,6 +229,54 @@ public class SparePartsServiceImpl implements SparePartsService {
             }
         }
         sparePartRepository.delete(entity);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SparePartDTO> listByActiveServer(Long serverId) {
+        List<SparePartEntity> parts = sparePartRepository.findByActiveServerIdOrderByCreatedAtDesc(serverId);
+        Map<Long, AccessoryOutboundEntity> latestOutbound = latestOutboundBySparePartId(
+                parts.stream().map(SparePartEntity::getId).collect(Collectors.toList()));
+
+        return parts.stream()
+                .map(part -> {
+                    AccessoryOutboundEntity outbound = latestOutbound.get(part.getId());
+                    if (outbound != null) {
+                        syncActiveServerFromOutbound(part, outbound);
+                    }
+                    return toDto(part);
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SparePartDTO> listByActiveServerAndType(Long serverId, String accessoryType) {
+        List<SparePartCategoryEntity> categories = categoryRepository.findByAccessoryTypeOrderByIdAsc(accessoryType);
+        if (categories.isEmpty()) {
+            return List.of();
+        }
+        Set<Long> categoryIds = categories.stream().map(SparePartCategoryEntity::getId).collect(Collectors.toSet());
+        Map<Long, String> categoryNameMap = categories.stream()
+                .collect(Collectors.toMap(SparePartCategoryEntity::getId, SparePartCategoryEntity::getName));
+
+        List<SparePartEntity> parts = sparePartRepository.findByActiveServerIdOrderByCreatedAtDesc(serverId);
+
+        Map<Long, AccessoryOutboundEntity> latestOutbound = latestOutboundBySparePartId(
+                parts.stream().map(SparePartEntity::getId).collect(Collectors.toList()));
+
+        return parts.stream()
+                .filter(p -> categoryIds.contains(p.getCategoryId()))
+                .map(part -> {
+                    AccessoryOutboundEntity outbound = latestOutbound.get(part.getId());
+                    if (outbound != null) {
+                        syncActiveServerFromOutbound(part, outbound);
+                    }
+                    SparePartDTO dto = toDto(part);
+                    dto.setCategoryName(categoryNameMap.get(part.getCategoryId()));
+                    return dto;
+                })
+                .collect(Collectors.toList());
     }
 
     private boolean isAdminUser() {

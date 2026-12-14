@@ -162,12 +162,12 @@ export default function SparePartTypeList() {
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             {hasPermission('spare_part:category_manage') && (
-              <Button onClick={() => navigate(`/spare-parts/${type}/categories`)}>种类管理</Button>
+              <Button onClick={() => navigate(`/spare-parts/${type}/categories`)}>新增种类</Button>
             )}
             {canEdit && (
               <Button type="primary" onClick={() => {
                 if (categories.length === 0) {
-                  message.warning('请先在"种类管理"中创建至少一个种类')
+                  message.warning('请先通过"新增种类"创建至少一个种类')
                   return
                 }
                 setEditingItemId(null)
